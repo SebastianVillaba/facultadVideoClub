@@ -1,0 +1,148 @@
+{% extends "layout.html" %}
+
+{% block title %}Módulo de Reportes{% endblock %}
+
+{% block content %}
+<main class="main-content">
+    <header>
+        <h2>Módulo de Reportes y Estadísticas</h2>
+    </header>
+
+    <div class="catalogo-form" style="margin-bottom: 20px;">
+        <h3 style="margin-bottom: 20px;">Películas más alquiladas</h3>
+        <form action="/reportes/pdf/peliculas-top" method="get" target="_blank">
+            <div class="main-filters" style="margin-bottom: 20px;">
+                <div class="form-group">
+                    <label for="rep1-desde">Desde</label>
+                    <input type="date" name="desde" id="rep1-desde">
+                </div>
+                <div class="form-group">
+                    <label for="rep1-hasta">Hasta</label>
+                    <input type="date" name="hasta" id="rep1-hasta">
+                </div>
+                <div class="form-group">
+                    <label for="rep1-limite">Límite</label>
+                    <input type="number" min="1" max="100" value="10" name="limite" id="rep1-limite">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Descargar PDF</button>
+        </form>
+    </div>
+
+    <div class="catalogo-form" style="margin-bottom: 20px;">
+        <h3 style="margin-bottom: 20px;">Clientes con más deudas o alquileres</h3>
+        <form action="/reportes/pdf/clientes-top" method="get" target="_blank">
+            <div class="main-filters" style="margin-bottom: 20px;">
+                <div class="form-group">
+                    <label for="rep2-metrica">Métrica</label>
+                    <select name="metrica" id="rep2-metrica">
+                        <option value="deuda">Deuda</option>
+                        <option value="alquileres">Alquileres</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="rep2-desde">Desde</label>
+                    <input type="date" name="desde" id="rep2-desde">
+                </div>
+                <div class="form-group">
+                    <label for="rep2-hasta">Hasta</label>
+                    <input type="date" name="hasta" id="rep2-hasta">
+                </div>
+                <div class="form-group">
+                    <label for="rep2-limite">Límite</label>
+                    <input type="number" name="limite" value="10" min="1" max="100" id="rep2-limite">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Descargar PDF</button>
+        </form>
+    </div>
+
+    <div class="catalogo-form" style="margin-bottom: 20px;">
+        <h3 style="margin-bottom: 20px;">Recaudación por período</h3>
+        <form action="/reportes/pdf/recaudacion" method="get" target="_blank">
+            <div class="main-filters" style="margin-bottom: 20px;">
+                <div class="form-group">
+                    <label for="rep3-agrupar">Agrupar por</label>
+                    <select name="agrupar_por" id="rep3-agrupar">
+                        <option value="dia">Día</option>
+                        <option value="mes" selected>Mes</option>
+                        <option value="anio">Año</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="rep3-desde">Desde</label>
+                    <input type="date" name="desde" id="rep3-desde">
+                </div>
+                <div class="form-group">
+                    <label for="rep3-hasta">Hasta</label>
+                    <input type="date" name="hasta" id="rep3-hasta">
+                </div>
+                
+                <div class="form-group" style="display: flex; align-items: center; gap: 10px; border: 1px solid var(--color-borde); padding: 10px; border-radius: 6px; align-self: flex-end; padding-top: 17px; padding-bottom: 17px;">
+                    <input type="hidden" name="incluir_multa" value="off">
+                    <input type="checkbox" name="incluir_multa" id="incluir_multa_rec" value="on" checked 
+                           style="width: auto; margin-bottom: 0;">
+                    <label for="incluir_multa_rec" style="margin-bottom: 0; font-weight: bold; color: var(--color-texto-principal);">
+                        Incluir multa pagada
+                    </label>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Descargar PDF</button>
+        </form>
+    </div>
+    
+    <div class="catalogo-form" style="margin-bottom: 20px;">
+        <h3 style="margin-bottom: 20px;">Ingresos por género / categoría</h3>
+        <form action="/reportes/pdf/ingresos-por" method="get" target="_blank">
+            <div class="main-filters" style="margin-bottom: 20px;">
+                <div class="form-group">
+                    <label for="rep4-grupo">Grupo</label>
+                    <select name="grupo" id="rep4-grupo">
+                        <option value="genero" selected>Género</option>
+                        <option value="clasificacion">Clasificación</option>
+                        <option value="tipo">Tipo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="rep4-desde">Desde</label>
+                    <input type="date" name="desde" id="rep4-desde">
+                </div>
+                <div class="form-group">
+                    <label for="rep4-hasta">Hasta</label>
+                    <input type="date" name="hasta" id="rep4-hasta">
+                </div>
+                
+                <div class="form-group" style="display: flex; align-items: center; gap: 10px; border: 1px solid var(--color-borde); padding: 10px; border-radius: 6px; align-self: flex-end; padding-top: 17px; padding-bottom: 17px;">
+                    <input type="hidden" name="incluir_multa" value="off">
+                    <input type="checkbox" name="incluir_multa" id="incluir_multa_grupo" value="on" checked 
+                           style="width: auto; margin-bottom: 0;">
+                    <label for="incluir_multa_grupo" style="margin-bottom: 0; font-weight: bold; color: var(--color-texto-principal);">
+                        Incluir multa pagada
+                    </label>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Descargar PDF</button>
+        </form>
+    </div>
+
+    <div class="catalogo-layout" style="margin-bottom: 20px;">
+        <div class="catalogo-form">
+            <h3 style="margin-bottom: 20px;">Estado de stock</h3>
+            <p style="color: var(--color-texto-secundario); margin-bottom: 20px;">Genera un PDF con el conteo de todas las unidades y sus estados (Disponible, Alquilada, etc.).</p>
+            <a class="btn btn-primary" style="width: 100%; text-align: center;" href="/reportes/pdf/stock" target="_blank">Descargar PDF de Stock</a>
+        </div>
+        
+        <div class="catalogo-form">
+            <h3 style="margin-bottom: 20px;">Unidades dadas de baja</h3>
+            <form action="/reportes/pdf/bajas" method="get" target="_blank">
+                <div class="form-group">
+                    <label for="rep5-estados">Estados (separados por coma)</label>
+                    <input type="text" name="estados_baja" value="Dañada,Perdida" id="rep5-estados">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Descargar PDF de Bajas</button>
+            </form>
+        </div>
+    </div>
+
+</main>
+{% endblock %}

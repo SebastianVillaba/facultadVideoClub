@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+
+{% block body_class %}has-sidebar{% endblock %}
+
+{% block title %}Usuarios{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Lista de Usuarios</h1>
+<a class="button-link" href="/usuarios/form">Agregar Usuario</a>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre de Usuario</th>
+            <th>Rol</th>
+            <th>Funcionario Asignado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in usuarios %}
+        <tr>
+            <td>{{ u.ID_USUARIO }}</td>
+            <td>{{ u.NOMBRE_USUARIO }}</td>
+            <td>{{ u.rol.NOMBRE_ROL }}</td>
+            <td>
+                {% if u.funcionario %}
+                    {{ u.funcionario.NOMBRE }} {{ u.funcionario.APELLIDO }}
+                {% else %}
+                    <span style="color: gray;">(Sin Asignar)</span>
+                {% endif %}
+            </td>
+            <td>
+                <div class="action-buttons">
+                    <a class="small button-link" href="/usuarios/{{ u.ID_USUARIO }}/edit">Editar</a>
+                    <form class="delete-form" method="post" action="/usuarios/{{ u.ID_USUARIO }}/delete">
+                        <button class="small" type="submit">Eliminar</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script src="{{ url_for('static', path='scripts.js') }}"></script>
+{% endblock %}

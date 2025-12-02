@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+
+{% block title %}Registrar Devolución{% endblock %}
+
+{% block content %}
+<main class="main-content">
+    <header>
+        <h2>Registrar Devolución de Película</h2>
+    </header>
+
+    {% if error %}
+    <div class="login-error" style="background-color: #f8d7da; color: #dc3545; border: 1px solid #f5c6cb; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+        <strong>Error:</strong> {{ error }}
+    </div>
+    {% endif %}
+    {% if exito %}
+    <div class="login-error" style="background-color: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+        <strong>Éxito:</strong> {{ exito }}
+    </div>
+    {% endif %}
+
+    <div class="catalogo-form" style="max-width: 700px; margin: 0 auto;">
+        
+        {% if not caja %}
+        <div class="login-error" style="background-color: #f8d7da; color: #dc3545; border: 1px solid #f5c6cb; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+            No hay ninguna caja abierta. No se pueden registrar multas.
+        </div>
+        {% else %}
+        <p>Caja Abierta: <strong>ID #{{ caja.id_caja }}</strong></p>
+        {% endif %}
+
+        <form action="/alquileres/devolucion" method="post">
+            
+            <input type="hidden" name="id_caja_abierta" value="{{ caja.id_caja if caja else 0 }}">
+
+            <div class="form-group">
+                <label for="id_unidad">ID de la Unidad (Copia):</label>
+                <input type="number" id="id_unidad" name="id_unidad" required placeholder="Ej: 1 (ver ID en la caja de la película)">
+            </div>
+            
+            <div class="form-group">
+                <label for="id_estado_unidad_devuelta">Estado de la unidad devuelta:</label>
+                <select id="id_estado_unidad_devuelta" name="id_estado_unidad_devuelta" required>
+                    {% for estado in estados_unidad %}
+                        <option value="{{ estado.id_estado_unidad }}" {% if estado.nombre_estado == 'Disponible' %}selected{% endif %}>
+                            {{ estado.nombre_estado }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="observaciones">Observaciones (Opcional):</label>
+                <textarea id="observaciones" name="observaciones" rows="2" placeholder="Ej: El cliente reporta que el disco está rayado."></textarea>
+            </div>
+            
+            <button type_submit" class="btn btn-primary" style="width: 100%;" {% if not caja %}disabled{% endif %}>
+                Procesar Devolución (y cobrar multas si aplica)
+            </button>
+        </form>
+    </div>
+</main>
+{% endblock %}

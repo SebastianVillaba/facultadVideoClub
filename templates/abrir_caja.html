@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Abrir Caja{% endblock %}
+
+{% block content %}
+<style>
+    .hero {
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: linear-gradient(0deg, rgba(2, 6, 23, .65), rgba(2, 6, 23, .65)), url('/static/caja_banner.jpg');
+            background-size: cover;
+            background-position: center;
+            min-height: 160px;
+            display: flex;
+            align-items: end
+        }
+</style>
+
+<div class="hero" id="hero">
+    <div class="txt">
+        <h2>🟢 Apertura de Caja</h2>
+    </div>
+</div>
+
+<div class="container glass" style="margin-top:16px">
+    {% if mensaje %}<div class="alert success">{{ mensaje }}</div>{% endif %}
+    {% if request.query_params.get('error') %}
+    <div class="alert danger">{{ request.query_params.get('error') }}</div>
+    {% endif %}
+
+    <form id="form-apertura" action="/caja/apertura" method="post" class="form-box" novalidate>
+        <label for="saldo_inicial">💰 Saldo inicial</label>
+        <input id="saldo_inicial" name="saldo_inicial" type="number" step="0.01" min="0" required
+                placeholder="Ej: 100000.00" />
+
+        <label for="ID_FUNCIONARIO">👤 Funcionario responsable</label>
+        <select id="ID_FUNCIONARIO" name="ID_FUNCIONARIO" required>
+            <option value="" disabled selected>-- Selecciona un funcionario --</option>
+            {% for f in funcionarios %}
+            <option value="{{ f.ID_FUNCIONARIO }}">{{ f.NOMBRE }} {{ f.APELLIDO }}</option>
+            {% endfor %}
+        </select>
+
+        <button id="btn-submit" type="submit" class="btn green block">Abrir Caja</button>
+    </form>
+
+    <div class="actions">
+        <a href="/caja/panel" class="btn ghost">⬅ Panel</a>
+        <a href="/caja/movimientos" class="btn outline">Ir a Movimientos</a>
+    </div>
+</div>
+
+<script>
+    // Fallback si la imagen no carga (aplica clase 'fallback')
+    (function () {
+        const hero = document.getElementById('hero');
+        const testImg = new Image();
+        testImg.onload = () => { };
+        testImg.onerror = () => { hero.classList.add('fallback'); };
+        testImg.src = '/static/caja_banner.jpg';
+    })();
+
+    // Evitar doble submit + validar select placeholder
+    (function () {
+        const form = document.getElementById('form-apertura');
+        const btn = document.getElementById('btn-submit');
+        form.addEventListener('submit', function (e) {
+            const sel = document.getElementById('ID_FUNCIONARIO');
+            if (!sel.value) { e.preventDefault(); alert('Selecciona un funcionario.'); return; }
+            btn.disabled = true; btn.textContent = 'Abriendo...';
+        });
+    })();
+</script>
+
+{% endblock %}

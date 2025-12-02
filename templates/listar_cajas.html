@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Cajas — Estado: {{ estado }}{% endblock %}
+
+{% block content %}
+<style>
+    .hero {
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: linear-gradient(0deg, rgba(2, 6, 23, .65), rgba(2, 6, 23, .65)), url('/static/caja_banner.jpg');
+            background-size: cover;
+            background-position: center;
+            min-height: 160px;
+            display: flex;
+            align-items: end
+        }
+    .num {
+            text-align: right
+        }
+</style>
+<div class="hero">
+    <div class="txt">
+        <h2>📦 Listado de Cajas ({{ estado }})</h2>
+    </div>
+</div>
+
+<div class="container glass" style="margin-top:16px">
+    {% if not cajas %}
+    <div class="alert warning">No hay cajas en este estado.</div>
+    {% else %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Fecha Apertura</th>
+                <th>Fecha Cierre</th>
+                <th>Saldo Inicial</th>
+                <th>Saldo Final</th>
+                <th>Funcionario</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in cajas %}
+            <tr>
+                <td>{{ c.id_caja }}</td>
+                <td>{{ c.fecha_apertura.strftime('%d/%m/%Y %H:%M') if c.fecha_apertura else '-' }}</td>
+                <td>{{ c.fecha_cierre.strftime('%d/%m/%Y %H:%M') if c.fecha_cierre else '-' }}</td>
+                <td class="num">{{ "%.2f"|format(c.saldo_inicio or 0) }}</td>
+                <td class="num">{{ "%.2f"|format(c.saldo_final or 0) }}</td>
+                <td>{{ c.funcionario.NOMBRE }} {{ c.funcionario.APELLIDO }}</td>
+                <td>
+                    {% if c.estado_caja == 1 %}
+                    <span class="badge success">Abierta</span>
+                    {% else %}
+                    <span class="badge">Cerrada</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    <div class="actions">
+        <a href="/caja/panel" class="btn ghost">⬅ Volver</a>
+    </div>
+</div>
+{% endblock %}

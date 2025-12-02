@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}Sistema VideoClub{% endblock %}</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+    <header>
+        <nav>
+            <a href="/">
+                <i class="fas fa-film"></i> Películas
+            </a>
+            
+            {% if request.session.get("user_id") %}
+                <a href="/parametros">
+                    <i class="fas fa-dollar-sign"></i> Parámetros
+                </a>
+                <a href="/catalogos-admin">
+                    <i class="fas fa-list-ol"></i> Catálogos
+                </a>
+                <a href="/funcionarios">
+                    <i class="fas fa-user-tie"></i> Funcionarios
+                </a>
+                <a href="/cliente/conseguir">
+                    <i class="fas fa-users"></i> Clientes
+                </a>
+                <a href="/usuarios">
+                    <i class="fas fa-user-cog"></i> Usuarios
+                </a>
+                <a href="/alquileres/">
+                    <i class="fas fa-history"></i> Alquileres
+                </a>
+                <a href="/alquileres/devolucion">
+                    <i class="fas fa-undo"></i> Devoluciones
+                </a>
+                <a href="/reportes/">
+                    <i class="fas fa-chart-bar"></i> Reportes
+                </a>
+                <a href="/caja/panel" style="background-color: rgba(67, 98, 172, 0.5);">
+                    <i class="fas fa-cash-register"></i> Caja
+                </a>
+                
+            {% endif %}
+        </nav>
+        
+        <div class="session-info">
+            {% if request.session.get("user_name") %}
+                <span>Bienvenido, {{ request.session.get("user_name") }}</span>
+                <a href="/logout" class="button-link small logout-button">Salir</a>
+            {% else %}
+                <a href="/login" class="button-link small login-button">Ingresar</a>
+            {% endif %}
+        </div>
+        
+    </header>
+    
+   <main class="container">
+       {% block content %}
+       {% endblock %}
+   </main>
+
+</body>
+</html>

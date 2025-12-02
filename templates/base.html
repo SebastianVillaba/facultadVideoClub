@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Videoclub{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='caja_styles.css') }}" />
+    <style>
+        .layout {
+            display: flex;
+            min-height: 100vh
+        }
+
+        .sidebar {
+            width: 260px;
+            padding: 18px;
+            border-right: 1px solid var(--border);
+            background: rgba(15, 23, 42, .5);
+            backdrop-filter: blur(6px)
+        }
+
+        .brand {
+            font-weight: 800;
+            margin-bottom: 12px
+        }
+
+        .nav a {
+            display: block;
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            text-decoration: none;
+            border: 1px solid transparent;
+            color: var(--text)
+        }
+
+        .nav a:hover {
+            background: var(--surface-2);
+            border-color: var(--border)
+        }
+
+        .main {
+            flex: 1;
+            padding: 24px
+        }
+
+        /* Fallback si no carga la imagen */
+        .hero.fallback {
+            background:
+                linear-gradient(0deg, rgba(2, 6, 23, .65), rgba(2, 6, 23, .65)),
+                radial-gradient(1200px 400px at 10% 10%, #0f172a 0, #020617 60%);
+        }
+
+        .hero .txt {
+            padding: 14px 16px
+        }
+
+    </style>
+</head>
+<body class="bg-grid">
+    <div class="layout">
+        {% include "sidebar.html" %}
+        <main class="main">
+            {% block content %}{% endblock %}
+            <div class="footer">Videoclub · Módulo Caja</div>
+        </main>
+    </div>
+</body>
+</html>

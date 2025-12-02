@@ -1,0 +1,53 @@
+<!--templates/funcionarios.html-->
+{% extends "layout.html" %}
+
+{% block body_class %}has-sidebar{% endblock %}
+
+{% block title %}Funcionarios{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Lista de Funcionarios</h1>
+<a class="button-link" href="/funcionarios/form">Agregar Funcionario</a>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Apellido</th>
+            <th>Documento</th>
+            <th>Tipo Documento</th>
+            <th>Usuario Asignado</th> <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for f in funcionarios %}
+        <tr>
+            <td>{{ f.ID_FUNCIONARIO }}</td>
+            <td>{{ f.NOMBRE }}</td>
+            <td>{{ f.APELLIDO }}</td>
+            <td>{{ f.NUMERO_DOCUMENTO }}</td>
+            <td>{{ f.tipo_documento.NOMBRE_DOCUMENTO }}</td>
+            <td>
+                {% if f.usuario %}
+                    <span style="color: green; font-weight: bold;">{{ f.usuario.NOMBRE_USUARIO }}</span>
+                {% else %}
+                    <span style="color: red;">Sin Usuario</span>
+                {% endif %}
+            </td> <td>
+                <div class="action-buttons">
+                    <a class="small button-link" href="/funcionarios/{{ f.ID_FUNCIONARIO }}/edit">Editar</a>
+                    <form class="delete-form" method="post" action="/funcionarios/{{ f.ID_FUNCIONARIO }}/delete">
+                        <button class="small" type="submit">Eliminar</button>
+                    </form>
+                </div>
+            </td>
+
+
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script src="{{ url_for('static', path='scripts.js') }}"></script>
+{% endblock %}

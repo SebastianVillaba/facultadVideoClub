@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}Promo Halloween{% endblock %}
+
+{% block content %}
+<style>
+    .hero {
+        border-radius: var(--radius);
+        overflow: hidden;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        margin-bottom: 14px;
+        background:
+            linear-gradient(0deg, rgba(2, 6, 23, .6), rgba(2, 6, 23, .6)),
+            url('/static/halloween.jpg');
+        background-size: cover;
+        background-position: center;
+        min-height: 180px;
+        display: flex;
+        align-items: end
+    }
+
+    .pill {
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(245, 158, 11, .15);
+        color: #fbbf24;
+        border: 1px solid rgba(245, 158, 11, .25);
+        font-weight: 700
+    }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 12px
+    }
+
+    .item {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 10px;
+        align-items: center
+    }
+
+    .item .title {
+        font-weight: 600
+    }
+
+    .summary .row {
+        display: flex;
+        justify-content: space-between;
+        margin: 6px 0
+    }
+
+    .summary .total {
+        font-weight: 800;
+        font-size: 18px
+    }
+
+    .qty {
+        width: 84px
+    }
+
+    .mini {
+        font-size: 12px;
+        color: var(--muted)
+    }
+
+    .table-compact th,
+    .table-compact td {
+        padding: 6px 8px
+    }
+
+    @media (max-width:900px) {
+        .grid-2 {
+            grid-template-columns: 1fr
+        }
+    }
+</style>
+<div class="hero">
+    <div class="txt">
+        <div class="pill">🎃 Promo Halloween</div>
+        <h2 style="margin:6px 0 2px">Terror Nights — descuentos por cantidad</h2>
+        <div class="mini">Aplica solo a género <strong>Terror</strong> • Válido durante la temporada</div>
+    </div>
+</div>
+
+{% if not caja %}
+<div class="alert warning">No hay caja abierta. Abre una para continuar.</div>
+<div class="actions">
+    <a href="/caja/abrir" class="btn green">🟢 Abrir Caja</a>
+    <a href="/" class="btn ghost">⬅ Volver</a>
+</div>
+{% else %}
+<div class="grid-2">
+    <!-- Lado izquierdo -->
+    <div>
+        <div class="card">
+            <div class="card-title">
+                Seleccioná películas de Terror
+                <span class="badge neon">Caja #{{ caja.id_caja }}</span>
+            </div>
+            <div class="card-body">
+                <div class="toolbar">
+                    <input id="search" class="input-inline" placeholder="🔎 Buscar título..." />
+                    <span class="mini">Resultados: <span id="count">{{ pelis_terror|length }}</span></span>
+                </div>
+
+                <div id="list">
+                    {% for p in pelis_terror %}
+                    <div class="item" data-title="{{ p.titulo|lower }}">
+                        <div class="title">{{ p.titulo }}</div>
+                        <div class="mini">₲ <span class="unit">{{ "%.0f"|format(p.precio_alquiler) }}</span>
+                        </div>
+                        <div>
+                            <!-- ojo: data-precio en crudo (p.precio_alquiler) sin formatear -->
+                            <input type="number" min="0" value="0" class="qty" data-id="{{ p.id }}"
+                                data-precio="{{ p.precio_alquiler }}" />
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Descuentos por cantidad</div>
+            <div class="card-body">
+                <table class="table-compact">
+                    <thead>
+                        <tr>
+                            <th>Cantidad</th>
+                            <th>Descuento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tier in tiers %}
+                        <tr>
+                            <td>{{ tier.min }}{% if tier.max %} – {{ tier.max }}{% else %}+{% endif %}</td>
+                            <td>{{ tier.descuento }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="mini">Se aplicará el mejor descuento según el total de títulos elegidos.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lado derecho -->
+    <div class="summary">
+        <div class="card">
+            <div class="card-title">Resumen</div>
+            <div class="card-body">
+                <div class="row"><span>Títulos</span> <span id="res-cant">0</span></div>
+                <div class="row"><span>Subtotal</span> <span class="num" id="res-sub">0</span></div>
+                <div class="row"><span>Descuento</span> <span class="num" id="res-desc">0</span></div>
+                <div class="row total"><span>Total</span> <span class="num" id="res-total">0</span></div>
+
+                <form id="checkout" action="/caja/promos/halloween/checkout" method="post" class="form-box"
+                    style="margin-top:10px">
+                    <input type="hidden" name="id_caja" value="{{ caja.id_caja }}">
+                    <input type="hidden" name="id_concepto_movimiento" value="{{ id_concepto_alquiler }}">
+                    <input type="hidden" name="payload_json" id="payload_json">
+
+                    <label for="medio_pago">Medio de pago</label>
+                    <select id="medio_pago" name="medio_pago" required>
+                        <option value="EFECTIVO">Efectivo</option>
+                        <option value="TARJETA">Tarjeta</option>
+                        <option value="TRANSFERENCIA">Transferencia</option>
+                    </select>
+
+                    <button type="submit" class="btn blue block" id="btn-submit" disabled>Registrar en
+                        Caja</button>
+                    <div class="mini">Se registrará como un solo movimiento con detalle “Promo Halloween”.</div>
+                </form>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a href="/caja/movimientos" class="btn ghost">← Volver a movimientos</a>
+            <a href="/caja/cerrar" class="btn outline">🔴 Ir a cierre</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+</div>
+
+<script>
+    (() => {
+        // tiers viene como JSON válido desde el servidor
+        const tiers = JSON.parse('{{ tiers_json | safe }}');
+        const qties = Array.from(document.querySelectorAll('.qty'));
+        const resCant = document.getElementById('res-cant');
+        const resSub = document.getElementById('res-sub');
+        const resDesc = document.getElementById('res-desc');
+        const resTot = document.getElementById('res-total');
+        const payload = document.getElementById('payload_json');
+        const submit = document.getElementById('btn-submit');
+        const conceptoInput = document.getElementById('id_concepto_movimiento');
+
+        const search = document.getElementById('search');
+        const list = document.getElementById('list');
+        const count = document.getElementById('count');
+
+        // Si falta concepto "Alquiler", bloquea submit
+        if (conceptoInput && !conceptoInput.value) {
+            submit.disabled = true;
+            submit.title = 'Falta configurar el concepto "Alquiler" (Ingreso).';
+        }
+
+        function bestDiscount(n) {
+            let d = 0;
+            for (const t of tiers) {
+                const okMin = n >= t.min;
+                const okMax = (t.max == null) ? true : n <= t.max;
+                if (okMin && okMax) d = Math.max(d, t.descuento);
+            }
+            return d;
+        }
+
+        function fmt(n) {
+            try { return Number(n).toLocaleString('es-PY', { minimumFractionDigits: 0 }); }
+            catch { return n; }
+        }
+
+        function recalc() {
+            let items = [], cant = 0, sub = 0;
+            qties.forEach(input => {
+                const q = parseInt(input.value || '0', 10);
+                if (q > 0) {
+                    const id = parseInt(input.dataset.id, 10);
+                    const precio = parseFloat(String(input.dataset.precio).replace(',', '.'));
+                    const parc = q * precio;
+                    sub += parc; cant += q;
+                    items.push({ id, cantidad: q, precio_unit: precio });
+                }
+            });
+
+            const dPct = bestDiscount(cant);
+            const desc = sub * dPct / 100.0;
+            const tot = sub - desc;
+
+            resCant.textContent = cant;
+            resSub.textContent = fmt(sub);
+            resDesc.textContent = fmt(desc);
+            resTot.textContent = fmt(tot);
+
+            payload.value = JSON.stringify({
+                items,
+                cantidad_total: cant,
+                subtotal: sub,
+                descuento_pct: dPct,
+                descuento_valor: desc,
+                total: tot
+            });
+
+            submit.disabled = !(cant > 0) || (conceptoInput && !conceptoInput.value);
+        }
+
+        qties.forEach(i => i.addEventListener('input', recalc));
+        recalc();
+
+        function applyFilter() {
+            const q = (search.value || '').trim().toLowerCase();
+            const rows = Array.from(list.children); let visible = 0;
+            rows.forEach(r => {
+                const ok = r.dataset.title.includes(q);
+                r.style.display = ok ? 'grid' : 'none';
+                if (ok) visible++;
+            });
+            count.textContent = visible;
+        }
+        if (search) { search.addEventListener('input', applyFilter); applyFilter(); }
+    })();
+</script>
+
+{% endblock %}

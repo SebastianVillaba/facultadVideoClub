@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+
+{% block body_class %}{% endblock %} {% block title %}{{ funcionario and "Editar Funcionario" or "Agregar Funcionario" }}{% endblock %}
+
+{% block content %}
+<main class="main-content">
+    <header>
+        <h2>{{ funcionario and "Editar Funcionario" or "Agregar Funcionario" }}</h2>
+    </header>
+
+    <div class="catalogo-form" style="max-width: 600px; margin: 0 auto;">
+
+        <form method="post" action="{{ funcionario and '/funcionarios/' ~ funcionario.ID_FUNCIONARIO ~ '/edit' or '/funcionarios' }}">
+            
+            <div class="form-group">
+                <label for="NOMBRE">Nombre:</label>
+                <input type="text" id="NOMBRE" name="NOMBRE" placeholder="Nombre" required value="{{ funcionario.NOMBRE if funcionario else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="APELLIDO">Apellido:</label>
+                <input type="text" id="APELLIDO" name="APELLIDO" placeholder="Apellido" required value="{{ funcionario.APELLIDO if funcionario else '' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="NUMERO_DOCUMENTO">Número de Documento:</label>
+                <input type="text" id="NUMERO_DOCUMENTO" name="NUMERO_DOCUMENTO" placeholder="Número de Documento" required value="{{ funcionario.NUMERO_DOCUMENTO if funcionario else '' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="ID_ROL">Rol del Funcionario:</label>
+                <select name="ID_ROL" id="ID_ROL" required>
+                    <option value="">Seleccione un rol...</option>
+                    {% for r in roles %}
+                        <option value="{{ r.ID_ROL }}" {% if funcionario and funcionario.ID_ROL == r.ID_ROL %}selected{% endif %}>
+                            {{ r.NOMBRE_ROL }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="tipo_documento">Tipo de Documento:</label>
+                <select name="ID_TIPO_DOCUMENTO" id="tipo_documento" required>
+                    <option value="">Seleccione un tipo...</option>
+                    {% for td in tipos_documento %}
+                        <option value="{{ td.ID_TIPO_DOCUMENTO }}" {% if funcionario and funcionario.ID_TIPO_DOCUMENTO == td.ID_TIPO_DOCUMENTO %}selected{% endif %}>
+                            {{ td.NOMBRE_DOCUMENTO }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="ID_USUARIO">Asignar Usuario del Sistema:</label>
+                <select name="ID_USUARIO" id="ID_USUARIO">
+                    <option value="0">-- Ninguno --</option>
+                    {% for u in usuarios_disponibles %}
+                        <option value="{{ u.ID_USUARIO }}" 
+                                {% if funcionario and funcionario.usuario and funcionario.usuario.ID_USUARIO == u.ID_USUARIO %}selected{% endif %}>
+                            {{ u.NOMBRE_USUARIO }} (Rol: {{ u.rol.NOMBRE_ROL }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                {{ funcionario and "Actualizar" or "Agregar" }}
+            </button>
+        </form>
+
+        <a class="btn" href="/funcionarios" style="width: 100%; text-align: center; margin-top: 15px; background-color: var(--color-superficie); border: 1px solid var(--color-borde);">
+            Volver
+        </a>
+    </div>
+</main>
+{% endblock %}

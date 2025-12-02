@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ usuario and "Editar Usuario" or "Agregar Usuario" }}{% endblock %}
+
+{% block content %}
+<h1>{{ usuario and "Editar Usuario" or "Agregar Usuario" }}</h1>
+
+<form method="post" action="{{ usuario and '/usuarios/' ~ usuario.ID_USUARIO ~ '/edit' or '/usuarios' }}">
+    <input type="text" name="NOMBRE_USUARIO" placeholder="Nombre de Usuario" required value="{{ usuario.NOMBRE_USUARIO if usuario else '' }}">
+    <input type="password" name="CONTRASENA_USUARIO" placeholder="{{ usuario and 'Nueva contraseña (opcional)' or 'Contraseña' }}" {% if not usuario %}required{% endif %}>
+    
+    <label for="rol">Rol:</label>
+    <select name="ID_ROL" id="rol" required>
+        {% for rol in roles %}
+            <option value="{{ rol.ID_ROL }}" {% if usuario and usuario.ID_ROL == rol.ID_ROL %}selected{% endif %}>
+                {{ rol.NOMBRE_ROL }}
+            </option>
+        {% endfor %}
+    </select>
+    
+    <label for="funcionario">Funcionario Asignado:</label>
+    <select name="ID_FUNCIONARIO" id="funcionario">
+        <option value="0" {% if not usuario or not usuario.ID_FUNCIONARIO %}selected{% endif %}>-- Ninguno --</option>
+        {% for f in funcionarios_disponibles %}
+            <option value="{{ f.ID_FUNCIONARIO }}" {% if usuario and usuario.ID_FUNCIONARIO == f.ID_FUNCIONARIO %}selected{% endif %}>
+                {{ f.NOMBRE }} {{ f.APELLIDO }} (ID: {{ f.ID_FUNCIONARIO }})
+            </option>
+        {% endfor %}
+    </select>
+    
+    <button type="submit">{{ usuario and "Actualizar" or "Agregar" }}</button>
+</form>
+
+<a class="button-link" href="/usuarios">Volver</a>
+{% endblock %}

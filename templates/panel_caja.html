@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Panel de Caja{% endblock %}
+
+{% block content %}
+<style>
+    .hero {
+        border-radius: var(--radius);
+        overflow: hidden;
+        border: 1px solid var(--border);
+        background: linear-gradient(0deg, rgba(2, 6, 23, .65), rgba(2, 6, 23, .65)), url('/static/panel_banner.jpg');
+        background-size: cover;
+        background-position: center;
+        min-height: 160px;
+        display: flex;
+        align-items: end
+    }
+
+    .grid {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .card {
+        flex: 1;
+        min-width: 200px;
+        text-align: center;
+    }
+
+    .card-body {
+        font-size: 1.5em;
+        font-weight: 700;
+    }
+</style>
+<div class="hero">
+    <div class="txt">
+        <h2>🧮 Panel de Caja</h2>
+        <div class="muted"><small>KPIs y movimientos del día</small></div>
+    </div>
+</div>
+
+<div class="container glass" style="margin-top:16px">
+    {% if not caja %}
+    <div class="alert warning">No hay caja abierta.</div>
+    <div class="actions">
+        <a href="/caja/abrir" class="btn green">🟢 Abrir Caja</a>
+        <a href="/" class="btn ghost">⬅ Volver</a>
+    </div>
+    {% else %}
+    <div class="grid">
+        <div class="card shadow">
+            <div class="card-title">Saldo inicio</div>
+            <div class="card-body">{{ "%.2f"|format(caja.saldo_inicio or 0) }}</div>
+        </div>
+        <div class="card shadow">
+            <div class="card-title">Saldo actual</div>
+            <div class="card-body" id="saldo-actual">{{ "%.2f"|format(caja.saldo_final or caja.saldo_inicio or 0) }}
+            </div>
+        </div>
+        <div class="card shadow">
+            <div class="card-title">Caja #</div>
+            <div class="card-body"><span class="badge neon">{{ caja.id_caja }}</span></div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <a href="/caja/movimientos" class="btn blue">➕ Nuevo Movimiento</a>
+        <a href="/caja/cerrar" class="btn red">🔴 Cerrar Caja</a>
+        <a href="/" class="btn outline">⬅ Volver al Inicio</a>
+    </div>
+
+    <h3 style="margin-top:20px">📋 Movimientos del día</h3>
+    <div id="tabla" style="margin-top:10px"></div>
+    <div id="tabla-anulados" style="margin-top:20px"></div>
+
+    <script>
+        (function () {
+            const fmt = new Intl.NumberFormat('es-PY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const safeNum = (v) => {
+                const n = Number(v);
+                return Number.isFinite(n) ? n : 0;
+            };
+
+            function actualizarSaldoEnId(nuevoSaldo) {
+                const el = document.getElementById("saldo-actual");
+                if (el && typeof nuevoSaldo === "number") {
+                    el.textContent = fmt.format(nuevoSaldo);
+                }
+            }
+
+            window.anularMovimiento = async function (id) {
+                const motivo = prompt("Motivo de anulación:");
+                if (!motivo) return;
+
+                const formData = new FormData();
+                formData.append("motivo", motivo);
+
+                try {
+                    const res = await fetch(`/caja/movimientos/${id}/anular`, {
+                        method: "PATCH",
+                        body: formData
+                    });
+                    const data = await res.json();
+                    if (data.ok) {
+                        alert("Movimiento anulado.");
+                        load(); // recargar tabla
+                        actualizarSaldoEnId(data.nuevo_saldo);
+                    } else {
+                        alert("Error al anular.");
+                    }
+                } catch (err) {
+                    console.error("Error:", err);
+                    alert("Error de conexión.");
+                }
+            };
+
+            async function load() {
+                try {
+                    const estRes = await fetch('/caja/estado', { cache: 'no-store' });
+                    if (!estRes.ok) throw new Error('estado http ' + estRes.status);
+                    const estado = await estRes.json();
+
+                    if (!estado.abierta) {
+                        document.getElementById('tabla').innerHTML =
+                            `<div class="alert">No hay caja abierta.</div>`;
+                        return;
+                    }
+
+                    const movRes = await fetch(`/caja/movimientos/json?id_caja=${encodeURIComponent(estado.id_caja)}`, { cache: 'no-store' });
+                    if (!movRes.ok) throw new Error('movimientos http ' + movRes.status);
+                    const r = await movRes.json();
+
+                    if (!r.items || !r.items.length) {
+                        document.getElementById('tabla').innerHTML =
+                            `<div class="muted">Sin movimientos registrados.</div>`;
+                        return;
+                    }
+
+                    const rows = r.items.map(x => {
+                        const fecha = x.fecha
+                            ? new Date(x.fecha).toLocaleString('es-PY', {
+                                timeZone: 'America/Asuncion',
+                                hour12: false
+                            })
+                            : '-';
+
+                        const accion = `<button class="btn red small" onclick="anularMovimiento(${x.id})">❌</button>`;
+
+                        return `
+                        <tr>
+                            <td>${fecha}</td>
+                            <td>${x.tipo ?? ''}</td>
+                            <td>${x.concepto ?? ''}</td>
+                            <td>${x.medio ?? '-'}</td>
+                            <td class="num">${fmt.format(safeNum(x.monto))}</td>
+                            <td>${x.destino ?? ''}</td>
+                            <td>${accion}</td>
+                        </tr>`;
+                    }).join('');
+
+                    document.getElementById('tabla').innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th><th>Tipo</th><th>Concepto</th>
+                                <th>Medio</th><th>Monto</th><th>Destino</th><th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>`;
+
+                    if (!r.anulados || !r.anulados.length) {
+                        document.getElementById('tabla-anulados').innerHTML =
+                            `<div class="muted">Sin movimientos anulados.</div>`;
+                        return;
+                    }
+
+                    const anulados = r.anulados.map(x => {
+                        const fecha = x.fecha
+                            ? new Date(x.fecha).toLocaleString('es-PY', {
+                                timeZone: 'America/Asuncion',
+                                hour12: false
+                            })
+                            : '-';
+
+                        return `
+                        <tr>
+                            <td>${fecha}</td>
+                            <td>${x.tipo ?? ''}</td>
+                            <td>${x.concepto ?? ''}</td>
+                            <td>${x.medio ?? '-'}</td>
+                            <td class="num">${fmt.format(safeNum(x.monto))}</td>
+                            <td>${x.destino ?? ''}</td>
+                            <td>${x.motivo ?? ''}</td>
+                        </tr>`;
+                    }).join('');
+
+
+                    document.getElementById('tabla-anulados').innerHTML = `
+                    <h3>🗑️ Movimientos anulados</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th><th>Tipo</th><th>Concepto</th>
+                                <th>Medio</th><th>Monto</th><th>Destino</th><th>Motivo</th>
+                            </tr>
+                        </thead>
+                        <tbody>${anulados}</tbody>
+                    </table>`;
+
+                } catch (err) {
+                    document.getElementById('tabla').innerHTML =
+                        `<div class="alert error">Error cargando movimientos.</div>`;
+                    console.error(err);
+                }
+            }
+
+            load();
+            const interval = setInterval(load, 25000);
+            window.addEventListener('beforeunload', () => clearInterval(interval));
+        })();
+    </script>
+    {% endif %}
+</div>
+{% endblock %}

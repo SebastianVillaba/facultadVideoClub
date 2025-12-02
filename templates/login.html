@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+
+{% block body_class %}login-body{% endblock %}
+
+{% block title %}Iniciar Sesión{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <h1 class="login-title">Iniciar Sesión</h1>
+    
+    {% if error %}
+        <p class="login-error">{{ error }}</p>
+    {% endif %}
+
+    <form method="post" action="/login">
+        <input type="text" name="NOMBRE_USUARIO" placeholder="Nombre de Usuario" required>
+        <input type="password" name="CONTRASENA_USUARIO" placeholder="Contraseña" required>
+        <button type="submit">Ingresar</button>
+    </form>
+</div>
+
+{% endblock %}

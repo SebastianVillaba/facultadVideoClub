@@ -1,0 +1,265 @@
+{% extends "layout.html" %}
+
+{% block body_class %}has-sidebar{% endblock %}
+
+{% block title %}Admin - Gestión de Catálogos{% endblock %}
+
+{% block content %}
+
+    <main class="main-content">
+        <header>
+            <h2>Gestión de Catálogos</h2>
+        </header>
+        
+        <div class="tab-container">
+            <div class="tab-buttons">
+                <button class="tab-btn active" data-tab="tab-generos">Géneros</button>
+                <button class="tab-btn" data-tab="tab-directores">Directores</button>
+                <button class="tab-btn" data-tab="tab-actores">Actores</button>
+                <button class="tab-btn" data-tab="tab-idiomas">Idiomas</button>
+                <button class="tab-btn" data-tab="tab-clasificaciones">Clasificaciones</button>
+                <button class="tab-btn" data-tab="tab-estados">Estados de Unidad</button>
+            </div>
+
+            <div id="tab-generos" class="tab-content active">
+                <div class="catalogo-layout">
+                    <div class="catalogo-form">
+                        <h3>Añadir Nuevo Género</h3>
+                        <form id="form-add-genero" data-endpoint="/catalogos/generos/" data-table="table-generos" data-field="nombre_genero">
+                            <div class="form-group">
+                                <label for="add-nombre_genero">Nombre del Género:</label>
+                                <input type="text" id="add-nombre_genero" class="catalogo-input" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Añadir Género</button>
+                        </form>
+                    </div>
+                    <div class="catalogo-table table-container">
+                        <table id="table-generos">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in generos %}
+                                <tr data-id="{{ item.id_genero }}">
+                                    <td class="item-name">{{ item.nombre_genero }}</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-icon btn-edit" data-id="{{ item.id_genero }}" data-name="{{ item.nombre_genero }}" data-endpoint="/catalogos/generos/">
+                                            <i class="fas fa-pencil-alt"></i>
+                                        </button>
+                                        <button class="btn btn-icon btn-delete" data-id="{{ item.id_genero }}" data-name="{{ item.nombre_genero }}" data-endpoint="/catalogos/generos/">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-directores" class="tab-content">
+                <div class="catalogo-layout">
+                    <div class="catalogo-form">
+                        <h3>Añadir Nuevo Director</h3>
+                        <form id="form-add-director" data-endpoint="/catalogos/directores/" data-table="table-directores" data-field="nombre_director">
+                            <div class="form-group">
+                                <label for="add-nombre_director">Nombre del Director:</label>
+                                <input type="text" id="add-nombre_director" class="catalogo-input" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Añadir Director</button>
+                        </form>
+                    </div>
+                    <div class="catalogo-table table-container">
+                        <table id="table-directores">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in directores %}
+                                <tr data-id="{{ item.id_director }}">
+                                    <td class="item-name">{{ item.nombre_director }}</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-icon btn-edit" data-id="{{ item.id_director }}" data-name="{{ item.nombre_director }}" data-endpoint="/catalogos/directores/">
+                                            <i class="fas fa-pencil-alt"></i>
+                                        </button>
+                                        <button class="btn btn-icon btn-delete" data-id="{{ item.id_director }}" data-name="{{ item.nombre_director }}" data-endpoint="/catalogos/directores/">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-actores" class="tab-content">
+                <div class="catalogo-layout">
+                    <div class="catalogo-form">
+                        <h3>Añadir Nuevo Actor</h3>
+                        <form id="form-add-actor" data-endpoint="/catalogos/actores/" data-table="table-actores" data-field="nombre_actor">
+                            <div class="form-group">
+                                <label for="add-nombre_actor">Nombre del Actor:</label>
+                                <input type="text" id="add-nombre_actor" class="catalogo-input" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Añadir Actor</button>
+                        </form>
+                    </div>
+                    <div class="catalogo-table table-container">
+                        <table id="table-actores">
+                            <thead><tr><th>Nombre</th><th>Acciones</th></tr></thead>
+                            <tbody>
+                                {% for item in actores %}
+                                <tr data-id="{{ item.id_actor }}">
+                                    <td class="item-name">{{ item.nombre_actor }}</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-icon btn-edit" data-id="{{ item.id_actor }}" data-name="{{ item.nombre_actor }}" data-endpoint="/catalogos/actores/">
+                                            <i class="fas fa-pencil-alt"></i>
+                                        </button>
+                                        <button class="btn btn-icon btn-delete" data-id="{{ item.id_actor }}" data-name="{{ item.nombre_actor }}" data-endpoint="/catalogos/actores/">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-idiomas" class="tab-content">
+                <div class="catalogo-layout">
+                    <div class="catalogo-form">
+                        <h3>Añadir Nuevo Idioma</h3>
+                        <form id="form-add-idioma" data-endpoint="/catalogos/idiomas/" data-table="table-idiomas" data-field="idioma">
+                            <div class="form-group">
+                                <label for="add-idioma">Nombre del Idioma:</label>
+                                <input type="text" id="add-idioma" class="catalogo-input" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Añadir Idioma</button>
+                        </form>
+                    </div>
+                    <div class="catalogo-table table-container">
+                        <table id="table-idiomas">
+                            <thead><tr><th>Nombre</th><th>Acciones</th></tr></thead>
+                            <tbody>
+                                {% for item in idiomas %}
+                                <tr data-id="{{ item.id_idioma }}">
+                                    <td class="item-name">{{ item.idioma }}</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-icon btn-edit" data-id="{{ item.id_idioma }}" data-name="{{ item.idioma }}" data-endpoint="/catalogos/idiomas/">
+                                            <i class="fas fa-pencil-alt"></i>
+                                        </button>
+                                        <button class="btn btn-icon btn-delete" data-id="{{ item.id_idioma }}" data-name="{{ item.idioma }}" data-endpoint="/catalogos/idiomas/">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-clasificaciones" class="tab-content">
+                <div class="catalogo-layout">
+                    <div class="catalogo-form">
+                        <h3>Añadir Nueva Clasificación</h3>
+                        <form id="form-add-clasificacion" data-endpoint="/catalogos/clasificaciones/" data-table="table-clasificaciones" data-field="nombre_clasificacion">
+                            <div class="form-group">
+                                <label for="add-nombre_clasificacion">Nombre (Ej: "PG-13"):</label>
+                                <input type="text" id="add-nombre_clasificacion" class="catalogo-input" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Añadir Clasificación</button>
+                        </form>
+                    </div>
+                    <div class="catalogo-table table-container">
+                        <table id="table-clasificaciones">
+                            <thead><tr><th>Nombre</th><th>Acciones</th></tr></thead>
+                            <tbody>
+                                {% for item in clasificaciones %}
+                                <tr data-id="{{ item.id_clasificacion }}">
+                                    <td class="item-name">{{ item.nombre_clasificacion }}</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-icon btn-edit" data-id="{{ item.id_clasificacion }}" data-name="{{ item.nombre_clasificacion }}" data-endpoint="/catalogos/clasificaciones/">
+                                            <i class="fas fa-pencil-alt"></i>
+                                        </button>
+                                        <button class="btn btn-icon btn-delete" data-id="{{ item.id_clasificacion }}" data-name="{{ item.nombre_clasificacion }}" data-endpoint="/catalogos/clasificaciones/">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-estados" class="tab-content">
+                <div class="catalogo-layout">
+                    <div class="catalogo-form">
+                        <h3>Añadir Nuevo Estado</h3>
+                        <form id="form-add-estado" data-endpoint="/catalogos/estados_unidad/" data-table="table-estados" data-field="nombre_estado">
+                            <div class="form-group">
+                                <label for="add-nombre_estado">Nombre (Ej: "Dañada"):</label>
+                                <input type="text" id="add-nombre_estado" class="catalogo-input" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Añadir Estado</button>
+                        </form>
+                    </div>
+                    <div class="catalogo-table table-container">
+                        <table id="table-estados">
+                            <thead><tr><th>Nombre</th><th>Acciones</th></tr></thead>
+                            <tbody>
+                                {% for item in estados %}
+                                <tr data-id="{{ item.id_estado_unidad }}">
+                                    <td class="item-name">{{ item.nombre_estado }}</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-icon btn-edit" data-id="{{ item.id_estado_unidad }}" data-name="{{ item.nombre_estado }}" data-endpoint="/catalogos/estados_unidad/">
+                                            <i class="fas fa-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-icon btn-delete" data-id="{{ item.id_estado_unidad }}" data-name="{{ item.nombre_estado }}" data-endpoint="/catalogos/estados_unidad/">
+                                            <i class="fas fa-trash-can"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+        </div> </main>
+
+    <div id="modal-edit-catalogo" class="modal">
+        <div class="modal-content">
+            <span class="close-modal-btn" id="close-modal-edit">&times;</span>
+            <h3 id="modal-edit-titulo">Editar Ítem</h3>
+            <form id="form-edit-catalogo">
+                <input type="hidden" id="edit-id">
+                <input type="hidden" id="edit-endpoint">
+                <input type="hidden" id="edit-field-name">
+                
+                <div class="form-group">
+                    <label for="edit-name">Nombre:</label>
+                    <input type="text" id="edit-name" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" id="btn-guardar-edit">Guardar Cambios</button>
+            </form>
+        </div>
+    </div>
+    <script src="/static/catalogos.js"></script>
+{% endblock %}

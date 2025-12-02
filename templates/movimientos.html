@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Movimiento{% endblock %}
+
+{% block content %}
+<style>
+    .hero {
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: linear-gradient(0deg, rgba(2, 6, 23, .65), rgba(2, 6, 23, .65)), url('/static/movimientos_banner.jpg');
+            background-size: cover;
+            background-position: center;
+            min-height: 160px;
+            display: flex;
+            align-items: end
+        }
+</style>
+<div class="hero">
+    <div class="txt">
+        <h2>💰 Registrar Movimiento</h2>
+        <div class="muted"><small>Ingreso o Egreso manual en la caja actual</small></div>
+    </div>
+</div>
+
+<div class="container glass" style="margin-top:16px">
+    {% if not caja %}
+    <div class="alert warning">No hay ninguna caja abierta actualmente.</div>
+    <div class="actions">
+        <a href="/caja/abrir" class="btn green">🟢 Abrir una nueva Caja</a>
+        <a href="/" class="btn ghost">⬅ Volver</a>
+    </div>
+    {% else %}
+    <!-- Resumen de caja -->
+    <div class="card">
+        <div class="card-title">
+            Caja #{{ caja.id_caja }}
+            <span class="badge success">Abierta</span>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div><strong>Fecha apertura:</strong> {{ caja.fecha_apertura.strftime('%d/%m/%Y %H:%M') }}
+                </div>
+                <div><strong>Saldo actual:</strong>
+                    {% set s = caja.saldo_final if caja.saldo_final is not none else caja.saldo_inicio %}
+                    {{ "%.2f"|format(s) }}
+                </div>
+            </div>
+            <div class="row">
+                <div><strong>Funcionario:</strong> {{ caja.funcionario.NOMBRE }} {{
+                    caja.funcionario.APELLIDO }}</div>
+            </div>
+        </div>
+    </div>
+
+    <p class="muted" style="margin-top:10px">
+        Selecciona el concepto de movimiento y completa los datos correspondientes.
+    </p>
+
+    <form action="/caja/{{ caja.id_caja }}/movimiento" method="post" class="form-box">
+        <label for="id_concepto_movimiento">Concepto</label>
+        <select id="id_concepto_movimiento" name="id_concepto_movimiento" required>
+            <option value="">Seleccione…</option>
+            {% for c in conceptos %}
+            <option value="{{ c.id_concepto_movimiento }}">
+                {{ c.nombre_concepto }} ({{ c.tipo.nombre_tipo_movimiento }})
+            </option>
+            {% endfor %}
+        </select>
+
+        <label for="monto">💵 Monto</label>
+        <input id="monto" name="monto" type="number" step="0.01" required placeholder="Ej: 10000.00" />
+
+        <label for="medio_pago">💳 Medio de pago</label>
+        <select id="medio_pago" name="medio_pago" required>
+            <option value="EFECTIVO">Efectivo</option>
+            <option value="TARJETA">Tarjeta</option>
+            <option value="TRANSFERENCIA">Transferencia</option>
+        </select>
+
+        <label for="destino">📋 Descripción / Destino</label>
+        <input id="destino" name="destino" type="text" maxlength="100"
+            placeholder="Ej: pago de alquiler, compra de golosinas…" />
+
+        <button type="submit" class="btn blue block" style="margin-top:10px;">Registrar Movimiento</button>
+    </form>
+
+    <div class="actions">
+        <a href="/caja/panel" class="btn outline">📊 Ver Panel</a>
+        <a href="/caja/cerrar" class="btn red">Cerrar Caja</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

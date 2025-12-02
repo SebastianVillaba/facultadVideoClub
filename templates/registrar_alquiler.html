@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+
+{% block title %}Registrar Nuevo Alquiler{% endblock %}
+
+{% block content %}
+<main class="main-content">
+    <header>
+        <h2>Registrar Nuevo Alquiler</h2>
+    </header>
+
+    {% if error %}
+        <div class="login-error" style="background-color: #f8d7da; color: #dc3545; border: 1px solid #f5c6cb; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+            <strong>Error:</strong> {{ error }}
+        </div>
+    {% endif %}
+
+    <div class="catalogo-form" style="max-width: 700px; margin: 0 auto;">
+        
+        <div style="background-color: var(--color-superficie); padding: 15px; border-radius: 6px; border: 1px solid var(--color-borde); margin-bottom: 20px;">
+            <p><strong>Cliente:</strong> {{ cliente.NOMBRE }} {{ cliente.APELLIDO }} (ID: {{ cliente.ID_CLIENTE }})</p>
+            <p><strong>Caja Abierta:</strong> ID #{{ caja.id_caja }}</p>
+            <p><strong>Funcionario (Usuario):</strong> {{ funcionario.NOMBRE }} {{ funcionario.APELLIDO }}</p>
+        </div>
+
+        <form action="/alquileres/registrar" method="post">
+            
+            <input type="hidden" name="id_cliente" value="{{ cliente.ID_CLIENTE }}">
+            <input type="hidden" name="id_caja_abierta" value="{{ caja.id_caja }}">
+            <input type="hidden" name="id_funcionario" value="{{ funcionario.ID_FUNCIONARIO }}">
+
+            <div class="form-group">
+                <label for="id_unidad">Seleccionar Copia Disponible:</label>
+                <select id="id_unidad" name="id_unidad" required>
+                    <option value="" disabled selected>-- Elija una película --</option>
+                    {% for unidad in unidades_disponibles %}
+                        <option value="{{ unidad.id_unidad }}">
+                            ID: {{ unidad.id_unidad }} | {{ unidad.pelicula.titulo }} ({{ unidad.pelicula.anio }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Confirmar y Registrar Alquiler</button>
+        </form>
+
+        <a href="/cliente/conseguir" class="btn" style="width: 100%; text-align: center; margin-top: 15px; background-color: var(--color-superficie); border: 1px solid var(--color-borde);">
+            Cancelar y Volver a Clientes
+        </a>
+    </div>
+</main>
+{% endblock %}

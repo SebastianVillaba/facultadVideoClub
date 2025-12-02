@@ -1,0 +1,91 @@
+{% extends "layout.html" %}
+
+{% block body_class %}{% endblock %}
+
+{% block title %}Detalles del Cliente{% endblock %}
+
+{% block content %}
+<main class="main-content">
+    <header>
+        <h2>Información del Cliente</h2>
+        <div>
+            <a href="/cliente/{{ cliente.ID_CLIENTE }}/editar" class="btn btn-primary">
+                <i class="fas fa-pencil"></i> Editar Cliente
+            </a>
+            <a href="/cliente/conseguir" class="btn" style="background-color: var(--color-superficie); border: 1px solid var(--color-borde);">Volver a la lista</a>
+        </div>
+    </header>
+
+    <div class="modal-info-detalles" style="background-color: var(--color-superficie); padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+        <p><strong>ID:</strong> {{ cliente.ID_CLIENTE }}</p>
+        <p><strong>Nombre:</strong> {{ cliente.NOMBRE }} {{ cliente.APELLIDO }}</p>
+        <p><strong>Dirección:</strong> {{ cliente.DIRECCION }}</p>
+        <p><strong>Teléfono:</strong> {{ cliente.TELEFONO }}</p>
+        <p><strong>Email:</strong> {{ cliente.EMAIL or 'No registrado' }}</p>
+        <p><strong>Fecha Alta:</strong> {{ cliente.FECHA_ALTA }}</p>
+        <p><strong>Activo:</strong> {{ cliente.ACTIVO }}</p>
+    </div>
+
+    <div class="content" style="display: flex; gap: 30px;">
+        
+        <div style="flex: 2;">
+            <h3 style="margin-bottom: 20px;">Usuarios Vinculados</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Vínculo</th>
+                            <th>Nombre</th>
+                            <th>Apellido</th>
+                            <th>Parentesco</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    
+                    <tbody>
+                        {% for v in vinculados %}
+                        <tr>
+                            <td>{{ v.ID_VINCULO }}</td>
+                            <td>{{ v.NOMBRE }}</td>
+                            <td>{{ v.APELLIDO }}</td>
+                            <td>{{ v.PARENTESCO }}</td>
+                            <td>
+                                <form action="/cliente/{{ cliente.ID_CLIENTE }}/vinculado/{{ v.ID_VINCULO }}/borrar" method="post" style="display:inline" onsubmit="return confirm('¿Seguro que quieres eliminar a este usuario vinculado?');">
+                                    <button type="submit" class="btn btn-icon btn-delete" title="Eliminar">
+                                        <i class="fas fa-trash-can"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div style="flex: 1; min-width: 300px;">
+            <div class="catalogo-form"> <h3 style="margin-bottom: 20px;">Agregar Usuario Vinculado</h3>
+                
+                <form action="/cliente/{{ cliente.ID_CLIENTE }}/vinculado/agregar" method="post">
+                    
+                    <div class="form-group">
+                        <label for="v_nombre">Nombre:</label>
+                        <input type="text" id="v_nombre" name="nombre" placeholder="Nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="v_apellido">Apellido:</label>
+                        <input type="text" id="v_apellido" name="apellido" placeholder="Apellido" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="v_parentesco">Parentesco:</label>
+                        <input type="text" id="v_parentesco" name="parentesco" placeholder="Parentesco" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Agregar</button>
+                    
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Candy Shop{% endblock %}
+
+{% block content %}
+<style>
+    .hero {
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: linear-gradient(0deg, rgba(2, 6, 23, .65), rgba(2, 6, 23, .65)), url('/static/candyshop_banner.jpg');
+            background-size: cover;
+            background-position: center;
+            min-height: 160px;
+            display: flex;
+            align-items: end
+        }
+</style>
+<div class="hero">
+    <div class="txt">
+        <h2>🍭 Candy Shop</h2>
+        <p class="muted">Registra las ventas de golosinas durante la jornada.</p>
+    </div>
+</div>
+
+<div class="container glass" style="margin-top:16px">
+    {% if not caja %}
+    <div class="alert warning">No hay caja abierta.</div>
+    <div class="actions">
+        <a class="btn green" href="/caja/abrir">Abrir caja</a>
+        <a class="btn gray" href="/">⬅ Volver</a>
+    </div>
+    {% else %}
+
+    <form action="/caja/{{ caja.id_caja }}/movimiento" method="post" class="form-box">
+        <input type="hidden" name="id_concepto_movimiento" value="3"><!-- Concepto “Venta” -->
+        <label for="monto">💰 Monto</label>
+        <input id="monto" name="monto" type="number" step="0.01" required placeholder="Ej: 25000" />
+
+        <label for="medio_pago">💳 Medio de pago</label>
+        <select id="medio_pago" name="medio_pago">
+            <option value="EFECTIVO">Efectivo</option>
+            <option value="TARJETA">Tarjeta</option>
+            <option value="TRANSFERENCIA">Transferencia</option>
+        </select>
+
+        <label for="destino">🧁 Detalle</label>
+        <input id="destino" name="destino" type="text" placeholder="Chocolates, pochoclo, gaseosa..." />
+
+        <button class="btn blue block" type="submit">Registrar venta</button>
+    </form>
+
+    <div class="actions">
+        <a class="btn gray" href="/caja/panel">⬅ Volver al panel</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

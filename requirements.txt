@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+sqlalchemy>=2
+pymysql
+reportlab
+python-multipart
+jinja2
+aiofiles
+passlib[bcrypt]

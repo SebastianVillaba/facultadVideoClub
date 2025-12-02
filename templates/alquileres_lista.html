@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+
+{% block title %}Historial de Alquileres{% endblock %}
+
+{% block content %}
+<main class="main-content">
+    <header>
+        <h2>Historial de Alquileres</h2>
+    </header>
+    <div class="search-container">
+                <div class="main-filters">
+                    <div class="form-group" style="flex-grow: 2;"> <label for="filtro-cliente">Buscar por Cliente:</label>
+                        <input type="text" id="filtro-peliculas" placeholder="Escriba el título...">
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro-genero">Género:</label>
+                        <select id="filtro-genero">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro-director">Director:</label>
+                        <select id="filtro-director">
+                            <option value="">Todos</option>
+                            </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro-actor">Actor:</label>
+                        <select id="filtro-actor">
+                            <option value="">Todos</option>
+                            </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filtro-ano">Año:</label>
+                        <input type="number" id="filtro-ano" placeholder="Ej. 2023" min="1900" max="2099">
+                    </div>
+                    <div class="filter-buttons">
+                        <button class="btn btn-primary" id="btn-filtrar">
+                            <i class="fas fa-filter"></i> Filtrar
+                        </button>
+                        <button class="btn btn-icon" id="btn-limpiar-filtros" title="Limpiar Filtros">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Alquiler</th>
+                    <th>Cliente</th>
+                    <th>Funcionario</th>
+                    <th>Película (Unidad)</th>
+                    <th>Fecha Inicio</th>
+                    <th>Fecha Límite</th>
+                    <th>Fecha Dev.</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alq in alquileres %}
+                <tr>
+                    <td>{{ alq.alquiler.id_alquiler }}</td>
+                    <td>{{ alq.cliente.NOMBRE }} {{ alq.cliente.APELLIDO }}</td>
+                    <td>{{ alq.funcionario.NOMBRE }}</td>
+                    <td>{{ alq.pelicula_titulo }} (ID Unidad: {{ alq.unidad_id }})</td>
+                    <td>{{ alq.alquiler.fecha_inicio }}</td>
+                    <td>{{ alq.fecha_esperada }}</td>
+                    <td>{{ alq.fecha_devolucion or '---' }}</td>
+                    <td>
+                        {% if alq.alquiler.estado_alquiler == 'Devuelto' %}
+                            <span class="chip" style="background-color: rgba(108, 117, 125, 0.2); color: #6c757d;">Devuelto</span>
+                        {% elif alq.esta_vencido %}
+                            <span class="chip estado-alquilada">Vencido</span>
+                        {% else %}
+                            <span class="chip estado-disponible">Activo</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+{% endblock %}

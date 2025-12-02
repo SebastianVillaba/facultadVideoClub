@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+
+{% block body_class %}has-sidebar{% endblock %}
+
+{% block title %}Admin - Parámetros de Alquiler{% endblock %}
+
+{% block content %}
+
+    <main class="main-content">
+        <header>
+            <h2>Parámetros de Alquiler (Tipos de Película)</h2>
+        </header>
+        
+        <div class="content" style="display: flex; gap: 30px;">
+            
+            <div style="flex: 1; min-width: 300px;">
+                <div class="form-container" style="background-color: var(--color-superficie); padding: 20px; border-radius: 8px;">
+                    <h3 style="margin-bottom: 20px;">Agregar Nuevo Parámetro</h3>
+                    <form id="form-parametro">
+                        <div class="form-group">
+                            <label for="tipo_pelicula">Nombre (Ej: "Estreno", "Catálogo"):</label>
+                            <input type="text" id="tipo_pelicula" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="precio_dia">Precio por Día (Ej: 3.50):</label>
+                            <input type="number" id="precio_dia" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tiempo_prestamo">Tiempo Préstamo (Días):</label>
+                            <input type="number" id="tiempo_prestamo" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="multa_retraso">Multa por Retraso (Ej: 1.50):</label>
+                            <input type="number" id="multa_retraso" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="multa_danio">Multa por Daño (Ej: 10.00):</label>
+                            <input type="number" id="multa_danio" step="0.01" min="0">
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="btn-guardar-parametro" style="width: 100%;">
+                            Guardar Parámetro
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div style="flex: 2;">
+                <div class="table-container">
+                    <table id="tabla-parametros">
+                        <thead>
+                            <tr>
+                                <th>Nombre (Tipo)</th>
+                                <th>Precio/Día</th>
+                                <th>Tiempo Préstamo</th>
+                                <th>Multa Retraso</th>
+                                <th>Multa Daño</th>
+                                </tr>
+                        </thead>
+                        <tbody id="tbody-parametros">
+                            {% for tipo in tipos_pelicula %}
+                            <tr>
+                                <td>{{ tipo.tipo_pelicula }}</td>
+                                <td>{{ tipo.precio_dia or 'N/A' }}</td>
+                                <td>{{ tipo.tiempo_prestamo or 'N/A' }} días</td>
+                                <td>{{ tipo.multa_retraso or 'N/A' }}</td>
+                                <td>{{ tipo.multa_danio or 'N/A' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/parametros.js"></script>
+{% endblock %}
